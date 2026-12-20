@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+<meta charset="utf-8">
+<title>Habarçy — Story & LIVE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<style>
+:root{
+  --bg:#f2f2f7;--row:#fff;--tx:#0b0b0c;--tx2:#7e8791;--blue:#2aabee;--blue2:#1d8fd0;
+  --sep:rgba(0,0,0,.08);--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;
+}
+:root[data-theme=dark]{
+  --bg:#0e1621;--row:#17212b;--tx:#f4f6f8;--tx2:#7f91a4;--sep:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:15px/1.35 var(--font);overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+button,input,textarea{font:inherit;color:inherit;border:0;background:none;outline:0;cursor:pointer}
+
+#app{position:relative;width:100%;height:100%;max-width:440px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:600px){#app{height:min(900px,96vh);border-radius:42px;box-shadow:0 28px 70px rgba(0,0,0,.35)}}
+
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--sep)}
+.top h1{font-size:18px;font-weight:800}
+.pill-btn{padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;background:rgba(42,171,238,.16);color:var(--blue)}
+.live-pill{background:#fe2c55;color:#fff;box-shadow:0 6px 18px rgba(254,44,85,.35)}
+
+.stories{display:flex;gap:12px;padding:12px 14px;overflow-x:auto;border-bottom:1px solid var(--sep);scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.st-item{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.st-ring{width:64px;height:64px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#fe2c55,#ff9f0a,#2aabee);display:grid;place-items:center}
+.st-ring.add{background:none;border:2px dashed var(--blue)}
+.st-av{width:100%;height:100%;border-radius:50%;background:var(--row);display:grid;place-items:center;font-weight:800;font-size:20px;overflow:hidden}
+.st-av img{width:100%;height:100%;object-fit:cover}
+.st-name{font-size:11.5px;color:var(--tx2);max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.st-ttl{font-size:10px;color:#ff9f0a;font-weight:700}
+
+.section-ttl{padding:14px 16px 6px;font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--tx2);text-transform:uppercase}
+.feed{flex:1;overflow-y:auto;padding:0 12px 24px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--row);border-radius:20px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.live-tag{background:#fe2c55;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;letter-spacing:.5px}
+
+.overlay{position:fixed;inset:0;z-index:50;background:#000;color:#fff;display:none;flex-direction:column}
+.overlay.on{display:flex}
+.prog-row{display:flex;gap:4px;padding:12px 12px 6px}
+.prog{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fff;transition:width .1s linear}
+.ov-head{display:flex;align-items:center;justify-content:space-between;padding:8px 14px}
+.st-stage{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;position:relative;overflow:hidden}
+.st-stage img{max-width:100%;max-height:72vh;border-radius:18px;object-fit:contain}
+.st-cap{position:absolute;left:18px;right:18px;bottom:28px;background:rgba(0,0,0,.55);padding:12px 16px;border-radius:16px;font-size:16px;font-weight:600}
+
+.live-bg{position:absolute;inset:0;background:#111;display:grid;place-items:center}
+.live-bg video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.live-hud{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.live-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.live-badges{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px}
+.live-bottom{display:flex;flex-direction:column;gap:10px}
+.live-chat{max-height:210px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.lc{align-self:flex-start;max-width:85%;background:rgba(0,0,0,.48);padding:7px 12px;border-radius:16px;font-size:13.5px}
+.lc b{color:#6fd0ff;margin-right:6px}
+.live-bar{display:flex;gap:8px;align-items:center}
+.live-inp{flex:1;height:44px;border-radius:22px;padding:0 16px;background:rgba(255,255,255,.16);color:#fff}
+.live-inp::placeholder{color:rgba(255,255,255,.65)}
+.heart-btn{width:46px;height:46px;border-radius:50%;background:#fe2c55;color:#fff;font-size:20px;display:grid;place-items:center}
+.float-heart{position:fixed;right:24px;bottom:92px;font-size:28px;pointer-events:none;animation:rise 1.2s ease-out forwards;z-index:80}
+@keyframes rise{0%{transform:translateY(0) scale(.7);opacity:1}100%{transform:translateY(-190px) scale(1.35);opacity:0}}
+
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:440px;background:var(--row);border-radius:28px 28px 0 0;padding:20px;display:flex;flex-direction:column;gap:12px}
+.inp{width:100%;height:46px;border-radius:14px;padding:0 14px;background:rgba(127,127,127,.14);color:var(--tx)}
+.cta{height:48px;border-radius:24px;background:var(--blue);color:#fff;font-weight:800}
+.cta.red{background:#fe2c55}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <h1>Habarçy</h1>
+    <div style="display:flex;gap:8px">
+      <button class="pill-btn" id="btnNewStory">+ Story</button>
+      <button class="pill-btn live-pill" id="btnGoLive">● LIVE</button>
+    </div>
+  </div>
+  <div class="stories" id="storiesBar"></div>
+  <div class="section-ttl">TikTok LIVE — Göni ýaýlymlar</div>
+  <div class="feed" id="liveFeed"></div>
+</div>
+
+<div class="overlay" id="storyViewer">
+  <div class="prog-row"><div class="prog"><i id="storyProg"></i></div></div>
+  <div class="ov-head">
+    <div style="display:flex;align-items:center;gap:10px">
+      <b id="svName"></b>
+      <span id="svLeft" style="font-size:12px;opacity:.8"></span>
+    </div>
+    <button id="svClose" style="font-size:22px;padding:4px 10px">✕</button>
+  </div>
+  <div class="st-stage" id="svStage"></div>
+</div>
+
+<div class="overlay" id="liveOverlay">
+  <div class="live-bg"><video id="liveVideo" autoplay playsinline muted></video></div>
+  <div class="live-hud">
+    <div class="live-top">
+      <div class="live-badges">
+        <span class="live-tag">LIVE</span>
+        <span id="lvTitle">Göni ýaýlym</span>
+        <span>👁 <b id="lvViewers">1</b></span>
+        <span>❤ <b id="lvLikes">0</b></span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="pill-btn" id="btnFlipCam" style="background:rgba(0,0,0,.45);color:#fff">↻</button>
+        <button class="pill-btn live-pill" id="btnEndLive">Çyk</button>
+      </div>
+    </div>
+    <div class="live-bottom">
+      <div class="live-chat" id="liveChat"></div>
+      <div class="live-bar">
+        <input class="live-inp" id="liveInp" placeholder="Göni ýaýlymda teswir ýaz...">
+        <button class="heart-btn" id="btnHeart">❤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheetBox"></div></div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://mwlnvwvcrpukcxmppint.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_x4WJfJchWZZ52_iVXQyf_Q_-sN7pCqY";
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  realtime: { params: { eventsPerSecond: 20 } }
+});
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const me = JSON.parse(localStorage.getItem("hb_me_demo") || "null") || (() => {
+  const u = { id: "u_" + Math.floor(1e5 + Math.random()*9e5), name: "Ulanyjy", nick: "user" };
+  localStorage.setItem("hb_me_demo", JSON.stringify(u));
+  return u;
+})();
+
+let stories = [], streams = [], activeStream = null, camStream = null, facing = "user", liveSub = null, storyTimer = null;
+const $ = s => document.querySelector(s);
+const esc = v => String(v||"").replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+
+function pruneExpiredStories(){
+  const now = Date.now();
+  stories = stories.filter(s => new Date(s.expires_at).getTime() > now);
+  localStorage.setItem("hb_stories_v1", JSON.stringify(stories));
+}
+function leftTime(expIso){
+  const diff = Math.max(0, new Date(expIso).getTime() - Date.now());
+  return `${Math.floor(diff/3600000)}s ${Math.floor((diff%3600000)/60000)}m galdy`;
+}
+
+async function syncFromSupabase(){
+  const nowIso = new Date().toISOString();
+  await sb.from("stories").delete().lt("expires_at", nowIso).catch(()=>{});
+  const { data: st } = await sb.from("stories").select("*").gt("expires_at", nowIso).order("created_at", { ascending: false });
+  if (st) stories = st;
+  const { data: lv } = await sb.from("live_streams").select("*").eq("is_live", true).order("started_at", { ascending: false });
+  if (lv) streams = lv;
+  renderStories();
+  renderStreams();
+}
+
+function renderStories(){
+  pruneExpiredStories();
+  const bar = $("#storiesBar");
+  let html = `<div class="st-item" id="addStoryTile"><div class="st-ring add"><div class="st-av" style="color:var(--blue);font-size:28px">+</div></div><div class="st-name">Story goý</div></div>`;
+  for (const s of stories){
+    const media = s.media_type === "image" && s.media_data ? `<img src="${esc(s.media_data)}" alt="">` : esc((s.user_name||"?")[0].toUpperCase());
+    html += `<div class="st-item" data-sid="${esc(s.id)}"><div class="st-ring"><div class="st-av">${media}</div></div><div class="st-name">${esc(s.user_name)}</div><div class="st-ttl">24s</div></div>`;
+  }
+  bar.innerHTML = html;
+  $("#addStoryTile").onclick = openStoryModal;
+  bar.querySelectorAll("[data-sid]").forEach(el => el.onclick = () => openStoryViewer(el.dataset.sid));
+}
+
+function openStoryModal(){
+  $("#sheetBox").innerHTML = `<h3>Täze Story (24 sagatda öçýär)</h3><input class="inp" id="stCaption" placeholder="Ýazgy..." maxlength="120"><input type="file" id="stFile" accept="image/*" style="font-size:13px"><button class="cta" id="stPublish">Paýlaş</button>`;
+  $("#modal").classList.add("on");
+  $("#stPublish").onclick = async () => {
+    const caption = $("#stCaption").value.trim();
+    const file = $("#stFile").files[0];
+    let mediaData = "", mediaType = "text";
+    if (file){
+      mediaType = "image";
+      mediaData = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+    }
+    if (!caption && !mediaData) return;
+    const now = Date.now();
+    const row = {
+      id: "st_" + now + "_" + Math.random().toString(36).slice(2,6),
+      user_id: me.id, user_name: me.name, user_nick: me.nick,
+      media_type: mediaType, caption, media_data: mediaData,
+      bg_gradient: "linear-gradient(135deg,#2aabee,#a46bff)",
+      created_at: new Date(now).toISOString(),
+      expires_at: new Date(now + DAY_MS).toISOString()
+    };
+    await sb.from("stories").insert(row);
+    $("#modal").classList.remove("on");
+    syncFromSupabase();
+  };
+}
+
+function openStoryViewer(id){
+  const s = stories.find(x => x.id === id);
+  if (!s) return;
+  $("#svName").textContent = s.user_name;
+  $("#svLeft").textContent = leftTime(s.expires_at);
+  $("#svStage").style.background = s.media_type === "image" ? "#000" : (s.bg_gradient || "#2aabee");
+  $("#svStage").innerHTML = s.media_type === "image" && s.media_data
+    ? `<img src="${esc(s.media_data)}" alt="">${s.caption ? `<div class="st-cap">${esc(s.caption)}</div>` : ""}`
+    : `<div style="font-size:26px;font-weight:800;padding:20px">${esc(s.caption)}</div>`;
+  $("#storyViewer").classList.add("on");
+  clearInterval(storyTimer);
+  let p = 0;
+  $("#storyProg").style.width = "0%";
+  storyTimer = setInterval(() => { p += 2; $("#storyProg").style.width = p + "%"; if (p >= 100){ clearInterval(storyTimer); $("#storyViewer").classList.remove("on"); } }, 120);
+}
+$("#svClose").onclick = () => { clearInterval(storyTimer); $("#storyViewer").classList.remove("on"); };
+
+function renderStreams(){
+  const feed = $("#liveFeed");
+  if (!streams.length){ feed.innerHTML = `<div class="card"><span style="color:var(--tx2)">Häzir göni ýaýlym ýok. ● LIVE basyp başlaň.</span></div>`; return; }
+  feed.innerHTML = streams.map(lv => `<div class="card"><div><div style="display:flex;align-items:center;gap:8px"><span class="live-tag">LIVE</span><b>${esc(lv.title || "Göni ýaýlym")}</b></div><div style="font-size:12.5px;color:var(--tx2);margin-top:4px">${esc(lv.host_name)} · 👁 ${lv.viewers||1} · ❤ ${lv.likes||0}</div></div><button class="pill-btn live-pill" data-join="${esc(lv.id)}">Gir</button></div>`).join("");
+  feed.querySelectorAll("[data-join]").forEach(b => b.onclick = () => joinStream(b.dataset.join));
+}
+
+async function startCamera(){
+  if (!navigator.mediaDevices?.getUserMedia) return;
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: true }).catch(()=>null);
+  if (camStream) $("#liveVideo").srcObject = camStream;
+}
+
+$("#btnGoLive").onclick = () => {
+  $("#sheetBox").innerHTML = `<h3>TikTok LIVE başla</h3><input class="inp" id="lvTitleInp" placeholder="Ýaýlymyň ady..." maxlength="60"><button class="cta red" id="lvStartBtn">● Göni ýaýlyma çyk</button>`;
+  $("#modal").classList.add("on");
+  $("#lvStartBtn").onclick = async () => {
+    const title = $("#lvTitleInp").value.trim() || `${me.name} — LIVE`;
+    const row = { id: "lv_" + Date.now(), host_id: me.id, host_name: me.name, title, is_live: true, viewers: 1, likes: 0, started_at: new Date().toISOString() };
+    await sb.from("live_streams").insert(row);
+    $("#modal").classList.remove("on");
+    await joinStream(row.id, true);
+  };
+};
+
+async function joinStream(streamId, isHost = false){
+  const lv = streams.find(x => x.id === streamId) || { id: streamId, title: "Göni ýaýlym", viewers: 1, likes: 0 };
+  activeStream = lv;
+  $("#lvTitle").textContent = lv.title;
+  $("#lvViewers").textContent = lv.viewers || 1;
+  $("#lvLikes").textContent = lv.likes || 0;
+  $("#liveChat").innerHTML = "";
+  $("#liveOverlay").classList.add("on");
+  if (isHost) await startCamera();
+  if (liveSub) { sb.removeChannel(liveSub); liveSub = null; }
+  const { data: oldC } = await sb.from("live_comments").select("*").eq("stream_id", streamId).order("created_at", { ascending: true }).limit(60);
+  (oldC || []).forEach(appendLiveComment);
+  liveSub = sb.channel("live-" + streamId)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "live_comments", filter: `stream_id=eq.${streamId}` }, p => p.new?.is_like ? spawnHeart() : appendLiveComment(p.new))
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "live_streams", filter: `id=eq.${streamId}` }, p => { $("#lvLikes").textContent = p.new?.likes ?? $("#lvLikes").textContent; $("#lvViewers").textContent = p.new?.viewers ?? $("#lvViewers").textContent; })
+    .subscribe();
+}
+
+function appendLiveComment(c){
+  if (!c) return;
+  const d = document.createElement("div");
+  d.className = "lc";
+  d.innerHTML = `<b>${esc(c.sender_name || "Myhman")}</b>${esc(c.body || "")}`;
+  $("#liveChat").append(d);
+  $("#liveChat").scrollTop = $("#liveChat").scrollHeight;
+}
+function spawnHeart(){ const h = document.createElement("div"); h.className = "float-heart"; h.textContent = "❤"; document.body.append(h); setTimeout(() => h.remove(), 1250); }
+
+$("#liveInp").addEventListener("keydown", async e => {
+  if (e.key !== "Enter") return;
+  const body = $("#liveInp").value.trim();
+  if (!body || !activeStream) return;
+  $("#liveInp").value = "";
+  await sb.from("live_comments").insert({ stream_id: activeStream.id, sender_id: me.id, sender_name: me.name, body, is_like: false });
+});
+
+$("#btnHeart").onclick = async () => {
+  if (!activeStream) return;
+  spawnHeart();
+  const nextLikes = (Number($("#lvLikes").textContent) || 0) + 1;
+  $("#lvLikes").textContent = nextLikes;
+  await sb.from("live_comments").insert({ stream_id: activeStream.id, sender_id: me.id, sender_name: me.name, body: "", is_like: true });
+  await sb.from("live_streams").update({ likes: nextLikes }).eq("id", activeStream.id);
+};
+
+$("#btnFlipCam").onclick = async () => { facing = facing === "user" ? "environment" : "user"; await startCamera(); };
+
+$("#btnEndLive").onclick = async () => {
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  if (activeStream) await sb.from("live_streams").update({ is_live: false, ended_at: new Date().toISOString() }).eq("id", activeStream.id);
+  activeStream = null;
+  $("#liveOverlay").classList.remove("on");
+  syncFromSupabase();
+};
+
+$("#modal").onclick = e => { if (e.target === $("#modal")) $("#modal").classList.remove("on"); };
+
+stories = JSON.parse(localStorage.getItem("hb_stories_v1") || "[]");
+renderStories();
+renderStreams();
+syncFromSupabase();
+setInterval(pruneExpiredStories, 60000);
+
+sb.channel("habarcy-tt-global")
+  .on("postgres_changes", { event: "*", schema: "public", table: "stories" }, () => syncFromSupabase())
+  .on("postgres_changes", { event: "*", schema: "public", table: "live_streams" }, () => syncFromSupabase())
+  .subscribe();
+</script>
+</body>
+</html>
